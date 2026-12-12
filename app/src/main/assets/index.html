@@ -78,25 +78,13 @@ nav button.on{color:#fff;background:rgba(139,92,246,.3)}nav button em{display:bl
 <main>
 <section class="tab on" id="t0">
  <div class="hero"><small>DESEMPENHO</small><h2>PAINEL</h2></div>
+ <div class="card"><h3>MODO JOGO · SHIZUKU</h3>
+  <div class="row"><span>Shizuku</span><b id="szs">--</b></div>
+  <div class="row"><span>Sobrepor ao jogo</span><b id="ovs">--</b></div>
+  <div class="add"><button class="chip go" id="all" style="flex:1">ATIVAR TUDO VIA SHIZUKU</button></div>
+  <div class="add"><button class="chip go" id="play" style="flex:1">▶ Entrar no jogo</button><button class="chip" id="stop">■ Parar</button></div>
+  <p class="note" id="gnote">Dentro do jogo aparece a bolinha N: editar teclas, suspender mapeamento e fechar.</p></div>
  <div class="card"><h3>FPS AO VIVO</h3><div class="big"><b id="fps2">--</b><span class="sub">média <span id="avg">--</span> · mín <span id="mn">--</span></span></div><canvas id="sp" height="64"></canvas></div>
- <div class="card"><h3>MODO AI · AJUSTE INTELIGENTE</h3>
-  <p class="note">Recomendação local baseada no perfil escolhido; não é uma IA online nem mede o hardware.</p>
-  <div class="row"><span>Perfil recomendado</span><b id="aiProfile">Equilibrado</b></div>
-  <button class="chip go" id="aiApply">Recomendar configuração</button>
- </div>
- <div class="card"><h3>CONTROLE ANDROID · SHIZUKU</h3>
-  <p class="note">Inicie o serviço no aplicativo Shizuku e autorize o NEXUS. As alterações dependem do aparelho e da versão do Android.</p>
-  <div class="row"><span id="shizukuStatus">Verificando Shizuku…</span></div>
-  <div class="row"><button class="chip" id="shizukuConnect">Conectar / autorizar</button><button class="chip" id="shizukuInfo">Ler tela</button></div>
-  <div class="sl"><div class="top"><span>DPI do Android</span><b id="sysDpiVal">800</b></div><input type="range" id="sysDpi" min="200" max="800" step="10" value="800"></div>
-  <div class="row"><button class="chip go" id="applyDpi">Aplicar DPI</button><button class="chip" id="resetDpi">Restaurar DPI</button></div>
-  <div class="row"><span>Resolução (largura × altura)</span></div>
-  <div class="row"><input id="resW" type="number" inputmode="numeric" placeholder="Largura" min="320" max="5000"><input id="resH" type="number" inputmode="numeric" placeholder="Altura" min="320" max="5000"></div>
-  <div class="row"><button class="chip go" id="applyRes">Aplicar resolução</button><button class="chip" id="resetRes">Restaurar</button></div>
-  <div class="row"><span>Taxa de atualização</span><select id="refreshRate"><option value="60">60 Hz</option><option value="90">90 Hz</option><option value="120">120 Hz</option><option value="144">144 Hz</option></select></div>
-  <div class="row"><button class="chip go" id="applyRefresh">Aplicar Hz</button><button class="chip" id="resetRefresh">Padrão do sistema</button></div>
-  <p class="note" id="shizukuOutput">Nenhuma alteração aplicada.</p>
- </div>
  <div class="card"><h3>MODO DE DESEMPENHO</h3><div class="modes" id="modes"></div></div>
  <div class="card"><h3>GRÁFICOS</h3>
   <div class="row"><span>FPS máximo</span><label class="sw"><input type="checkbox" id="fpsmax"><i></i></label></div>
@@ -132,7 +120,7 @@ nav button.on{color:#fff;background:rgba(139,92,246,.3)}nav button em{display:bl
 <section class="tab" id="t3">
  <div class="hero"><small>PERFIS</small><h2>MEUS JOGOS</h2></div>
  <div class="card"><h3>MEUS JOGOS</h3><div id="games"></div>
-  <div class="add"><input id="gn" placeholder="Nome do jogo"><button class="chip go" id="ga">Adicionar</button></div>
+  <div class="add"><input id="gn" placeholder="Nome do jogo"><input id="gp" placeholder="Pacote (opcional)"><button class="chip go" id="ga">+</button></div>
   <p class="note">Toque no perfil pra trocar. O botão Jogar aplica o perfil escolhido.</p></div>
 </section>
 <section class="tab" id="t4">
@@ -148,9 +136,9 @@ const IM=["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCg
 const $=s=>document.querySelector(s);
 const PRE={eco:{cap:30,q:'low',scale:70,fpsmax:false},bal:{cap:60,q:'med',scale:90,fpsmax:false},high:{cap:90,q:'low',scale:100,fpsmax:false},max:{cap:120,q:'low',scale:100,fpsmax:true}};
 const MN={eco:'Economia',bal:'Equilibrado',high:'Alto desempenho',max:'FPS MAX'};
-let S={mode:'bal',fpsmax:false,cap:60,q:'med',scale:90,ovl:true,sx:50,sy:50,dpi:800,acc:false,touch:50,theme:0,games:[{n:'Free Fire',m:'high'}],kg:'Free Fire',maps:{}};
+let S={mode:'bal',fpsmax:false,cap:60,q:'med',scale:90,ovl:true,sx:50,sy:50,dpi:800,acc:false,touch:50,theme:0,games:[{n:'Free Fire',m:'high',p:'com.dts.freefireth'}],kg:'Free Fire',maps:{}};
 try{const r=localStorage.getItem('nexus');if(r)Object.assign(S,JSON.parse(r))}catch(e){}
-const save=()=>{try{localStorage.setItem('nexus',JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem('nexus',JSON.stringify(S))}catch(e){}try{if(window.Android)Android.saveMap(JSON.stringify(payload()))}catch(e){}};
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.className='on';clearTimeout(tt);tt=setTimeout(()=>t.className='',1800)};
 function seg(id,opts,key,num){const el=$('#'+id);el.innerHTML=opts.map(o=>`<button data-v="${o[0]}" class="${S[key]==o[0]?'on':''}">${o[1]}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;S[key]=num?+b.dataset.v:b.dataset.v;S.mode='';save();render()}}
 function render(){
@@ -174,8 +162,8 @@ for(const k of['scale','sx','sy','touch','dpi'])$('#'+k).oninput=e=>{S[k]=+e.tar
 $('#ram').onclick=()=>toast('RAM limpa: '+(180+Math.floor(Math.random()*420))+' MB liberados (simulado)');
 $('#games').onclick=e=>{const p=e.target.closest('[data-p]'),g=e.target.closest('[data-g]');
  if(p){const k=Object.keys(MN),G=S.games[+p.dataset.p];G.m=k[(k.indexOf(G.m)+1)%4];save();render()}
- if(g){const G=S.games[+g.dataset.g];Object.assign(S,PRE[G.m],{mode:G.m});save();render();toast(G.n+': perfil '+MN[G.m]+' aplicado')}};
-$('#ga').onclick=()=>{const v=$('#gn').value.trim();if(!v)return;S.games.push({n:v,m:'bal'});$('#gn').value='';save();render()};
+ if(g){const G=S.games[+g.dataset.g];Object.assign(S,PRE[G.m],{mode:G.m});S.kg=G.n;save();render();toast(G.n+': perfil '+MN[G.m]+' aplicado');if(AN)startGame(G)}};
+$('#ga').onclick=()=>{const v=$('#gn').value.trim();if(!v)return;S.games.push({n:v,m:'bal',p:$('#gp').value.trim()});$('#gp').value='';$('#gn').value='';save();render()};
 $('#themes').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;S.theme=+b.dataset.th;save();render()};
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==b));CT=+b.dataset.t;document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('on',i==CT));scrollTo(0,0);render();if(CT==1)center()};
 // FPS
@@ -194,9 +182,9 @@ for(const ev of['pointerup','pointercancel'])pad.addEventListener(ev,()=>lx=null
 let CT=0,sel=null,capFn=null,drag=null;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,8);
-const KEYS=['W','A','S','D','Q','E','R','F','G','C','V','X','Z','B','Espaço','Shift','Ctrl','Alt','Tab','1','2','3','4','5','↑','↓','←','→','Mouse Esq','Mouse Dir','Mouse Meio','Mouse Lat 1','Mouse Lat 2','Scroll ↑','Scroll ↓'];
+const KEYS=['W','A','S','D','Q','E','R','F','G','C','V','X','Z','B','Espaço','Shift','Ctrl','Alt','Tab','1','2','3','4','5','↑','↓','←','→','Mouse Esq','Mouse Dir','Mouse Meio','Mouse Lat 1','Mouse Lat 2','Scroll ↑','Scroll ↓','Mouse Mover'];
 const MB=['Mouse Esq','Mouse Meio','Mouse Dir','Mouse Lat 1','Mouse Lat 2'];
-const PRESET=[['Andar ↑','W',18,54,38],['Andar ←','A',7,76,38],['Andar ↓','S',18,76,38],['Andar →','D',29,76,38],['Atirar','Mouse Esq',86,66,58],['Mirar','Mouse Dir',74,46,48],['Pular','Espaço',92,32,44],['Agachar','C',78,88,44],['Recarregar','R',62,88,44],['Correr','Shift',6,38,44]];
+const PRESET=[['Andar ↑','W',18,54,38],['Andar ←','A',7,76,38],['Andar ↓','S',18,76,38],['Andar →','D',29,76,38],['Atirar','Mouse Esq',86,66,58],['Mirar','Mouse Dir',74,46,48],['Pular','Espaço',92,32,44],['Agachar','C',78,88,44],['Recarregar','R',62,88,44],['Correr','Shift',6,38,44],['Mira (mouse)','Mouse Mover',72,46,60]];
 const mkPre=()=>PRESET.map(p=>({id:uid(),l:p[0],k:p[1],x:p[2],y:p[3],s:p[4]}));
 const mp=()=>S.maps[S.kg]||(S.maps[S.kg]=mkPre());
 const keyName=e=>{const c=e.code||'';if(/^Key/.test(c))return c.slice(3);if(/^Digit/.test(c))return c.slice(5);const m={Space:'Espaço',ShiftLeft:'Shift',ShiftRight:'Shift',ControlLeft:'Ctrl',ControlRight:'Ctrl',AltLeft:'Alt',AltRight:'Alt',Tab:'Tab',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→'};return m[c]||String(e.key).toUpperCase()};
@@ -245,31 +233,21 @@ addEventListener('mousedown',e=>{if(testing())flash(MB[e.button],true)});
 addEventListener('mouseup',e=>flash(MB[e.button],false));
 addEventListener('wheel',e=>{if(testing()){const n=e.deltaY<0?'Scroll ↑':'Scroll ↓';flash(n,true);setTimeout(()=>flash(n,false),180)}},{passive:true});
 
-// ===== NEXUS AI local + integração Shizuku =====
-const bridge=()=>window.NexusAndroid;
-function shizukuStatus(){
- const b=bridge(); const el=$('#shizukuStatus');
- if(!b){el.textContent='Integração nativa indisponível nesta versão.';return}
- el.textContent=b.status();
-}
-function shizukuOutput(v){$('#shizukuOutput').textContent=String(v||'Sem resposta do Shizuku.');shizukuStatus()}
-window.nexusShizukuChanged=shizukuStatus;
-$('#shizukuConnect').onclick=()=>{if(!bridge()){shizukuOutput('Integração nativa indisponível.');return}bridge().requestPermission();setTimeout(shizukuStatus,500)};
-$('#shizukuInfo').onclick=()=>{if(!bridge()){shizukuOutput('Integração nativa indisponível.');return}shizukuOutput(bridge().displayInfo())};
-$('#sysDpi').oninput=e=>$('#sysDpiVal').textContent=e.target.value;
-$('#applyDpi').onclick=()=>shizukuOutput(bridge()?bridge().applyDpi(+$('#sysDpi').value):'Integração nativa indisponível.');
-$('#resetDpi').onclick=()=>shizukuOutput(bridge()?bridge().resetDpi():'Integração nativa indisponível.');
-$('#applyRes').onclick=()=>shizukuOutput(bridge()?bridge().applyResolution(+$('#resW').value,+$('#resH').value):'Integração nativa indisponível.');
-$('#resetRes').onclick=()=>shizukuOutput(bridge()?bridge().resetResolution():'Integração nativa indisponível.');
-$('#applyRefresh').onclick=()=>shizukuOutput(bridge()?bridge().applyRefreshRate(+$('refreshRate').value):'Integração nativa indisponível.');
-$('#resetRefresh').onclick=()=>shizukuOutput(bridge()?bridge().resetRefreshRate():'Integração nativa indisponível.');
-$('#aiApply').onclick=()=>{
- const mode=S.mode||'bal';
- const profiles={eco:{q:'low',scale:70,cap:30,fpsmax:false,dpi:Math.min(S.dpi,600),label:'Economia'},bal:{q:'med',scale:85,cap:60,fpsmax:false,dpi:Math.min(S.dpi,800),label:'Equilibrado'},high:{q:'med',scale:90,cap:90,fpsmax:true,dpi:S.dpi,label:'Alto desempenho'},max:{q:'low',scale:80,cap:120,fpsmax:true,dpi:S.dpi,label:'FPS máximo'}};
- const r=profiles[mode]||profiles.bal;Object.assign(S,{q:r.q,scale:r.scale,cap:r.cap,fpsmax:r.fpsmax,dpi:r.dpi});
- $('#aiProfile').textContent=r.label;save();render();toast('Sugestão local aplicada ao painel. Use Shizuku separadamente para alterar o Android.');
-};
-shizukuStatus();
-
+// ===== Shizuku / jogo (APK) =====
+const AN=window.Android;
+const payload=()=>({b:mp().map(b=>({l:b.l,k:b.k,x:b.x,y:b.y,s:b.s})),mx:S.sx/50*S.touch/50*S.dpi/800,my:S.sy/50*S.touch/50*S.dpi/800});
+const SM={ok:'Mapeamento ligado. Entre no jogo.',shizuku:'Ative o Shizuku e permita o NEXUS.',overlay:'Permita "sobrepor a outros apps".'};
+function startGame(G){const r=AN.start(G.p||'');toast(SM[r]||r)}
+function stat(){if(!AN){$('#szs').textContent='só no APK';$('#ovs').textContent='só no APK';return}
+ const z=AN.shizuku(),o=AN.overlay();
+ $('#szs').textContent={ok:'✔ permitido',perm:'⚠ sem permissão',off:'✖ desligado'}[z]||z;
+ $('#ovs').textContent=o=='ok'?'✔ permitido':'✖ sem permissão';
+ $('#gnote').textContent=AN.running()?'Mapeamento ativo. Use a bolinha N sobre o jogo: editar, suspender, fechar.':'Dentro do jogo aparece a bolinha N: editar teclas, suspender mapeamento e fechar.'}
+$('#all').onclick=()=>{if(!AN)return toast('Abra pelo APK instalado');if(AN.shizuku()!='ok')AN.shizukuAsk();else if(AN.overlay()!='ok')AN.overlayAsk();else toast('Tudo ativado')};
+$('#play').onclick=()=>{if(!AN)return toast('Abra pelo APK instalado');const G=S.games.find(g=>g.n==S.kg)||S.games[0];S.kg=G.n;save();startGame(G)};
+$('#stop').onclick=()=>{if(AN)AN.stop()};
+function syncNative(){if(!AN)return;try{const m=JSON.parse(AN.getMap()||'{}');if(m.b&&m.b.length){S.maps[S.kg]=m.b.map(x=>({id:uid(),l:x.l,k:x.k,x:x.x,y:x.y,s:x.s}));try{localStorage.setItem('nexus',JSON.stringify(S))}catch(e){}renderKeys()}}catch(e){}}
+addEventListener('focus',()=>{syncNative();stat()});
+setInterval(stat,1500);stat();
 render();
 </script></body></html>

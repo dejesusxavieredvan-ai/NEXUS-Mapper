@@ -1,24 +1,28 @@
-NEXUS Mapper - gerar o APK pelo GitHub (a partir do Termux)
+NEXUS Mapper 2.0 - APK com Shizuku + mapeamento por cima do jogo
 
-ANTES (uma vez, no site do GitHub):
- 1. Crie uma conta/entre em github.com
- 2. Crie um repositorio NOVO e VAZIO chamado nexus-mapper
-    (sem README, sem .gitignore, sem licenca)
+PRIMEIRO (uma vez, no site do GitHub):
+ 1. Entre em github.com
+ 2. Crie um repositorio NOVO e VAZIO chamado nexus-mapper (sem README, sem .gitignore)
  3. Settings > Developer settings > Personal access tokens > Tokens (classic)
-    > Generate new token (classic) > marque "repo" e "workflow" > copie o token
+    > Generate new token > marque "repo" e "workflow" > copie o token
 
 NO TERMUX:
  termux-setup-storage
  pkg install -y unzip
- unzip ~/storage/downloads/nexus-mapper-apk.zip -d ~/nexus
+ unzip -o ~/storage/downloads/nexus-mapper-apk.zip -d ~/nexus
  cd ~/nexus
  bash enviar.sh
- (digite usuario, nome do repositorio e cole o token)
+ (usuario, nome do repositorio e token)
 
-DEPOIS (no site do GitHub):
- Repositorio > aba Actions > "Build APK" > espere ficar verde (uns 3 a 6 min)
- > abra a execucao > no fim da pagina, em Artifacts, baixe "NexusMapper-apk"
- > extraia o zip e instale o app-debug.apk
- (se o Android pedir, permita instalar de fontes desconhecidas)
+DEPOIS: repositorio > aba Actions > Build APK > espere ficar verde
+ > baixe "NexusMapper-apk" em Artifacts > extraia > instale o app-debug.apk
 
-Se o Build falhar, abra a execucao, copie o texto do erro e mande pro Claude.
+COMO USAR O APP:
+ 1. Abra o Shizuku e deixe ele rodando (depuracao sem fio)
+ 2. No NEXUS: toque em ATIVAR TUDO VIA SHIZUKU (permite o Shizuku e depois "sobrepor a outros apps")
+ 3. Monte seu layout na aba TECLAS (ja vem o padrao FPS)
+ 4. Toque em "Entrar no jogo": abre o Free Fire com a bolinha N por cima
+ 5. Bolinha N: Editar teclas (arrasta e aperta a tecla), Suspender/Retomar mapeamento, Fechar
+ Mouse: o mouse mexe a mira (botao "Mira (mouse)") e os botoes do mouse viram toques.
+
+Se o Build falhar, copie o texto do erro e mande pro Claude.
