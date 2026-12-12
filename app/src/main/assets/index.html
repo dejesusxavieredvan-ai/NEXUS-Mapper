@@ -79,6 +79,24 @@ nav button.on{color:#fff;background:rgba(139,92,246,.3)}nav button em{display:bl
 <section class="tab on" id="t0">
  <div class="hero"><small>DESEMPENHO</small><h2>PAINEL</h2></div>
  <div class="card"><h3>FPS AO VIVO</h3><div class="big"><b id="fps2">--</b><span class="sub">média <span id="avg">--</span> · mín <span id="mn">--</span></span></div><canvas id="sp" height="64"></canvas></div>
+ <div class="card"><h3>MODO AI · AJUSTE INTELIGENTE</h3>
+  <p class="note">Recomendação local baseada no perfil escolhido; não é uma IA online nem mede o hardware.</p>
+  <div class="row"><span>Perfil recomendado</span><b id="aiProfile">Equilibrado</b></div>
+  <button class="chip go" id="aiApply">Recomendar configuração</button>
+ </div>
+ <div class="card"><h3>CONTROLE ANDROID · SHIZUKU</h3>
+  <p class="note">Inicie o serviço no aplicativo Shizuku e autorize o NEXUS. As alterações dependem do aparelho e da versão do Android.</p>
+  <div class="row"><span id="shizukuStatus">Verificando Shizuku…</span></div>
+  <div class="row"><button class="chip" id="shizukuConnect">Conectar / autorizar</button><button class="chip" id="shizukuInfo">Ler tela</button></div>
+  <div class="sl"><div class="top"><span>DPI do Android</span><b id="sysDpiVal">800</b></div><input type="range" id="sysDpi" min="200" max="800" step="10" value="800"></div>
+  <div class="row"><button class="chip go" id="applyDpi">Aplicar DPI</button><button class="chip" id="resetDpi">Restaurar DPI</button></div>
+  <div class="row"><span>Resolução (largura × altura)</span></div>
+  <div class="row"><input id="resW" type="number" inputmode="numeric" placeholder="Largura" min="320" max="5000"><input id="resH" type="number" inputmode="numeric" placeholder="Altura" min="320" max="5000"></div>
+  <div class="row"><button class="chip go" id="applyRes">Aplicar resolução</button><button class="chip" id="resetRes">Restaurar</button></div>
+  <div class="row"><span>Taxa de atualização</span><select id="refreshRate"><option value="60">60 Hz</option><option value="90">90 Hz</option><option value="120">120 Hz</option><option value="144">144 Hz</option></select></div>
+  <div class="row"><button class="chip go" id="applyRefresh">Aplicar Hz</button><button class="chip" id="resetRefresh">Padrão do sistema</button></div>
+  <p class="note" id="shizukuOutput">Nenhuma alteração aplicada.</p>
+ </div>
  <div class="card"><h3>MODO DE DESEMPENHO</h3><div class="modes" id="modes"></div></div>
  <div class="card"><h3>GRÁFICOS</h3>
   <div class="row"><span>FPS máximo</span><label class="sw"><input type="checkbox" id="fpsmax"><i></i></label></div>
@@ -226,5 +244,32 @@ addEventListener('keyup',e=>flash(keyName(e),false));
 addEventListener('mousedown',e=>{if(testing())flash(MB[e.button],true)});
 addEventListener('mouseup',e=>flash(MB[e.button],false));
 addEventListener('wheel',e=>{if(testing()){const n=e.deltaY<0?'Scroll ↑':'Scroll ↓';flash(n,true);setTimeout(()=>flash(n,false),180)}},{passive:true});
+
+// ===== NEXUS AI local + integração Shizuku =====
+const bridge=()=>window.NexusAndroid;
+function shizukuStatus(){
+ const b=bridge(); const el=$('#shizukuStatus');
+ if(!b){el.textContent='Integração nativa indisponível nesta versão.';return}
+ el.textContent=b.status();
+}
+function shizukuOutput(v){$('#shizukuOutput').textContent=String(v||'Sem resposta do Shizuku.');shizukuStatus()}
+window.nexusShizukuChanged=shizukuStatus;
+$('#shizukuConnect').onclick=()=>{if(!bridge()){shizukuOutput('Integração nativa indisponível.');return}bridge().requestPermission();setTimeout(shizukuStatus,500)};
+$('#shizukuInfo').onclick=()=>{if(!bridge()){shizukuOutput('Integração nativa indisponível.');return}shizukuOutput(bridge().displayInfo())};
+$('#sysDpi').oninput=e=>$('#sysDpiVal').textContent=e.target.value;
+$('#applyDpi').onclick=()=>shizukuOutput(bridge()?bridge().applyDpi(+$('#sysDpi').value):'Integração nativa indisponível.');
+$('#resetDpi').onclick=()=>shizukuOutput(bridge()?bridge().resetDpi():'Integração nativa indisponível.');
+$('#applyRes').onclick=()=>shizukuOutput(bridge()?bridge().applyResolution(+$('#resW').value,+$('#resH').value):'Integração nativa indisponível.');
+$('#resetRes').onclick=()=>shizukuOutput(bridge()?bridge().resetResolution():'Integração nativa indisponível.');
+$('#applyRefresh').onclick=()=>shizukuOutput(bridge()?bridge().applyRefreshRate(+$('refreshRate').value):'Integração nativa indisponível.');
+$('#resetRefresh').onclick=()=>shizukuOutput(bridge()?bridge().resetRefreshRate():'Integração nativa indisponível.');
+$('#aiApply').onclick=()=>{
+ const mode=S.mode||'bal';
+ const profiles={eco:{q:'low',scale:70,cap:30,fpsmax:false,dpi:Math.min(S.dpi,600),label:'Economia'},bal:{q:'med',scale:85,cap:60,fpsmax:false,dpi:Math.min(S.dpi,800),label:'Equilibrado'},high:{q:'med',scale:90,cap:90,fpsmax:true,dpi:S.dpi,label:'Alto desempenho'},max:{q:'low',scale:80,cap:120,fpsmax:true,dpi:S.dpi,label:'FPS máximo'}};
+ const r=profiles[mode]||profiles.bal;Object.assign(S,{q:r.q,scale:r.scale,cap:r.cap,fpsmax:r.fpsmax,dpi:r.dpi});
+ $('#aiProfile').textContent=r.label;save();render();toast('Sugestão local aplicada ao painel. Use Shizuku separadamente para alterar o Android.');
+};
+shizukuStatus();
+
 render();
 </script></body></html>
