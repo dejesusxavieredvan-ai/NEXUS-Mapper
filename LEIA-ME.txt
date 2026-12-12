@@ -1,0 +1,24 @@
+NEXUS Mapper - gerar o APK pelo GitHub (a partir do Termux)
+
+ANTES (uma vez, no site do GitHub):
+ 1. Crie uma conta/entre em github.com
+ 2. Crie um repositorio NOVO e VAZIO chamado nexus-mapper
+    (sem README, sem .gitignore, sem licenca)
+ 3. Settings > Developer settings > Personal access tokens > Tokens (classic)
+    > Generate new token (classic) > marque "repo" e "workflow" > copie o token
+
+NO TERMUX:
+ termux-setup-storage
+ pkg install -y unzip
+ unzip ~/storage/downloads/nexus-mapper-apk.zip -d ~/nexus
+ cd ~/nexus
+ bash enviar.sh
+ (digite usuario, nome do repositorio e cole o token)
+
+DEPOIS (no site do GitHub):
+ Repositorio > aba Actions > "Build APK" > espere ficar verde (uns 3 a 6 min)
+ > abra a execucao > no fim da pagina, em Artifacts, baixe "NexusMapper-apk"
+ > extraia o zip e instale o app-debug.apk
+ (se o Android pedir, permita instalar de fontes desconhecidas)
+
+Se o Build falhar, abra a execucao, copie o texto do erro e mande pro Claude.
