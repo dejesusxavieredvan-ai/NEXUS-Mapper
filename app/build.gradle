@@ -2,6 +2,7 @@ plugins { id 'com.android.application' }
 
 dependencies {
     implementation 'dev.rikka.shizuku:api:13.1.5'
+    implementation 'androidx.annotation:annotation:1.8.2'
 }
 android {
     namespace 'com.nexus.mapper'

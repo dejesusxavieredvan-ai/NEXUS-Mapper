@@ -1,8 +1,13 @@
 package com.nexus.mapper;
 
 import android.app.Activity;
+import android.content.ComponentName;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.os.IBinder;
+import android.os.Parcel;
+import android.os.RemoteException;
+import android.content.ServiceConnection;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -12,8 +17,8 @@ import android.webkit.WebViewClient;
 
 import rikka.shizuku.Shizuku;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 public class MainActivity extends Activity {
     private static final int SHIZUKU_REQUEST = 7101;
@@ -46,21 +51,60 @@ public class MainActivity extends Activity {
         return Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED;
     }
 
+    /*
+     * Shizuku API 13 makes Shizuku.newProcess private. Commands are therefore
+     * executed by a Shizuku UserService (ShellService) instead.
+     */
     private String runShell(String command) {
         if (!hasShizukuPermission()) return "ERRO: Shizuku não conectado ou sem autorização.";
+
+        Shizuku.UserServiceArgs args = new Shizuku.UserServiceArgs(
+                new ComponentName(this, ShellService.class))
+                .daemon(false)
+                .processNameSuffix("nexus-shell")
+                .tag("nexus-mapper-shell")
+                .version(1);
+
+        CountDownLatch connected = new CountDownLatch(1);
+        final IBinder[] remote = new IBinder[1];
+
+        ServiceConnection connection = new ServiceConnection() {
+            @Override public void onServiceConnected(ComponentName name, IBinder service) {
+                remote[0] = service;
+                connected.countDown();
+            }
+            @Override public void onServiceDisconnected(ComponentName name) {
+                remote[0] = null;
+            }
+        };
+
         try {
-            Process process = Shizuku.newProcess(new String[]{"sh", "-c", command}, null, null);
-            BufferedReader out = new BufferedReader(new InputStreamReader(process.getInputStream()));
-            BufferedReader err = new BufferedReader(new InputStreamReader(process.getErrorStream()));
-            StringBuilder result = new StringBuilder();
-            String line;
-            while ((line = out.readLine()) != null) result.append(line).append("\n");
-            while ((line = err.readLine()) != null) result.append(line).append("\n");
-            int code = process.waitFor();
-            String value = result.toString().trim();
-            return (value.isEmpty() ? (code == 0 ? "Comando executado." : "Comando falhou (código " + code + ").") : value);
+            Shizuku.bindUserService(args, connection);
+            if (!connected.await(12, TimeUnit.SECONDS) || remote[0] == null) {
+                return "ERRO: tempo esgotado ao iniciar o serviço Shizuku.";
+            }
+
+            Parcel data = Parcel.obtain();
+            Parcel reply = Parcel.obtain();
+            try {
+                data.writeInterfaceToken(ShellService.DESCRIPTOR);
+                data.writeString(command);
+                remote[0].transact(ShellService.TRANSACTION_EXEC, data, reply, 0);
+                reply.readException();
+                String output = reply.readString();
+                int exitCode = reply.readInt();
+                if (output == null || output.trim().isEmpty()) {
+                    return exitCode == 0 ? "Comando executado." : "Comando falhou (código " + exitCode + ").";
+                }
+                return output.trim();
+            } finally {
+                data.recycle();
+                reply.recycle();
+            }
         } catch (Exception e) {
-            return "Falha ao executar: " + e.getMessage();
+            return "Falha ao executar via Shizuku: " + e.getMessage();
+        } finally {
+            try { Shizuku.unbindUserService(args, connection, true); } catch (Exception ignored) {}
         }
     }
 
